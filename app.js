@@ -25,6 +25,8 @@ const TILES = [
 ];
 
 const SLIDES = [
+  {img:'img/e/e1.webp', bg:'img/e/e1-bg.jpg', kicker:'Made by Lo', title:'A contradiction that wears you', sub:'Pieces for the in-between. The beautiful and the broken, the soft and the severe.', cta:'Shop the pieces', alt:'Model in sunglasses and a painted jacket lounging on a black leather sofa'},
+  {img:'img/e/e3.webp', bg:'img/e/e3-bg.jpg', pos:'60% 50%', kicker:'Painted denim', title:'Handmade, altered, one of one', sub:'Every pair is painted by hand, so none are made to be the same.', cta:'See the denim', alt:'Legs in white paint-splattered jeans and black boots stretched out on concrete'},
   {img:'img/hero1.jpg', bg:'img/hero1-bg.jpg', kicker:'New season', title:'The painted moto jacket', sub:'Bone-white leather, studs and black splatter, shot where the waves hit the rocks.', cta:'Discover the jacket', alt:'Painted white leather moto jacket on a hanger against a rock, surf breaking below'},
   {img:'img/hero2.jpg', pos:'78% 50%', bg:'img/hero2-bg.jpg', kicker:'Lookbook', title:'Where the tide breaks', sub:'The coast edit: painted leather against stone, salt and spray.', cta:'View the lookbook', alt:'Painted jacket hanging on a cliff face beside crashing waves'},
   {img:'img/hero3.jpg', bg:'img/hero3-bg.jpg', kicker:'Up close', title:'Studs, splatter, bone white', sub:'Look closer: every jacket carries its own marks.', cta:'See the details', alt:'Close view of the studded painted jacket lying on dark rock'},
@@ -49,9 +51,9 @@ const COUNTRIES = [['United States','USD'],['Canada','CAD'],['United Kingdom','G
 
 const PIECES = [
   ['Opening screen','Utility bar, header, menu, hero, category carousel'],
-  ['Product listing','Filters, product pages, add to bag'],
-  ['Editorial and video','Campaign story with a video module'],
-  ['Craft story','How and where pieces are made'],
+  ['Product listing','Numbered pieces, product pages, add to bag'],
+  ['Editorial collage','Overlapping photos that drift on scroll'],
+  ['Manifesto','The brand voice, inking in line by line'],
   ['Private appointment','Booking invitation, in store or by video'],
   ['Service promises','Delivery, returns, payment, client service hours'],
   ['Newsletter','The inner circle signup'],
@@ -86,7 +88,7 @@ $('accordion').innerHTML = MENU.map((m,i) => `<div class="acc"><button aria-expa
 
 $('tileRow').innerHTML = TILES.map(t => `<a class="tile" href="#listing" data-cat="${esc(t.name)}"><div class="art"><img src="${esc(t.img)}" alt="" loading="lazy"></div><span>${esc(t.name)}</span></a>`).join('');
 
-$('mapList').innerHTML = PIECES.map(([a,b],i) => `<li class="${i<2?'now':''}"><em>${i<2?'Piece '+(i+1)+' · built':'Piece '+(i+1)}</em><b>${esc(a)}</b>${esc(b)}</li>`).join('');
+$('mapList').innerHTML = PIECES.map(([a,b],i) => `<li class="${i<4?'now':''}"><em>${i<4?'Piece '+(i+1)+' · built':'Piece '+(i+1)}</em><b>${esc(a)}</b>${esc(b)}</li>`).join('');
 
 function renderLocale(){
   $('shipTo').textContent = `${country} (${currency})`;
@@ -294,7 +296,7 @@ function frameLoop(){
     if (p.x > 1.02) { p.x = -.02; p.y = Math.random(); }
     if (p.y < -.02) p.y = 1.02;
     cx.beginPath(); cx.arc(p.x * W, p.y * H + Math.sin(p.ph) * 6, p.r, 0, 7);
-    cx.fillStyle = `rgba(240,236,232,${p.a})`; cx.fill();
+    cx.fillStyle = `rgba(10,10,10,${p.a * .35})`; cx.fill();
   }
 }
 if (!reduce) requestAnimationFrame(frameLoop);
@@ -323,13 +325,15 @@ const shown = () => CATALOG.filter(p => curCat === 'All' || p.cat === curCat);
 const heartBtn = (p, extra='') => `<button class="icon heart ${extra}" data-wish="${esc(p.id)}" aria-pressed="${wish.includes(p.id)}" aria-label="Save ${esc(p.name)} to wishlist">${HEART}</button>`;
 
 function renderFilters(){
-  $('filters').innerHTML = CATS.map(c => `<button class="chip" data-filter="${esc(c)}" aria-pressed="${c === curCat}">${esc(c)}</button>`).join('');
+  $('filters').innerHTML = CATS.map(c => `<button class="chip" data-filter="${esc(c)}" aria-pressed="${c === curCat}">${esc(c)}<sup>${c === 'All' ? CATALOG.length : CATALOG.filter(p => p.cat === c).length}</sup></button>`).join('');
 }
+const pad = n => String(n).padStart(2, '0');
 function cardHTML(p){
+  const n = CATALOG.indexOf(p) + 1;
   return `<article class="card" data-id="${esc(p.id)}">
     <button class="ph" data-open="${esc(p.id)}" aria-label="View ${esc(p.name)}"><img src="${esc(p.imgs[0])}" alt="${esc(p.name)}" loading="lazy">${p.imgs[1] ? `<img class="alt" src="${esc(p.imgs[1])}" alt="" loading="lazy">` : ''}<span class="quick">View the piece</span></button>
     ${heartBtn(p)}
-    <h3>${esc(p.name)}</h3><p class="price">${esc(fmt(p.price))}</p><p class="swatch">${esc(p.note)}</p></article>`;
+    <p class="idx">${pad(n)} / ${pad(CATALOG.length)} · ${esc(p.cat)}</p><h3>${esc(p.name)}</h3><p class="price">${esc(fmt(p.price))}</p><p class="swatch">${esc(p.note)}</p></article>`;
 }
 function renderGrid(animate = true){
   const list = shown();
@@ -362,7 +366,7 @@ function ghost(src, r){ const g = document.createElement('img'); g.src = src; g.
 function renderThumbs(){
   const p = curP();
   $('pdpThumbs').innerHTML = p.imgs.length > 1 ? p.imgs.map((src,k) => `<button data-thumb="${k}" aria-label="Photo ${k+1}" aria-current="${k === imgIdx}"><img src="${esc(src)}" alt=""></button>`).join('') : '';
-  $('pdpPos').textContent = `${pdpIdx + 1} / ${pdpList.length}`;
+  $('pdpPos').textContent = `${pad(pdpIdx + 1)} / ${pad(pdpList.length)}`;
 }
 function renderInfo(){
   const p = curP();
@@ -395,7 +399,7 @@ function openPdp(id, list, fromImg){
   if (fromImg && !reduce) {
     const r0 = fromImg.getBoundingClientRect(), r1 = stage.getBoundingClientRect();
     img.style.visibility = 'hidden';
-    pdp.animate([{backgroundColor:'rgba(14,10,15,0)'},{backgroundColor:'rgba(14,10,15,1)'}], {duration:450});
+    pdp.animate([{backgroundColor:'rgba(251,250,247,0)'},{backgroundColor:'rgba(251,250,247,1)'}], {duration:450});
     [$('pdpInfo'), document.querySelector('.pdp-top'), $('pdpThumbs')].forEach(el => el.animate([{opacity:0},{opacity:1}], {duration:400, delay:250, fill:'backwards'}));
     const g = ghost(fromImg.currentSrc || fromImg.src, r0);
     g.animate([rectKF(r0), rectKF(r1)], {duration:700, easing:EASE}).onfinish = () => { img.style.visibility = ''; g.remove(); };
@@ -482,4 +486,60 @@ document.addEventListener('click', e => {
   const rm = t.closest('[data-rm]');
   if (rm) { const [k,i] = rm.dataset.rm.split(':'); if (k === 'bag') bag.splice(+i, 1); else wish.splice(+i, 1); save(); updateCounts(false); renderSide(k); document.querySelectorAll('[data-wish]').forEach(b => b.setAttribute('aria-pressed', String(wish.includes(b.dataset.wish)))); }
 });
+
+/* ---------- Piece 3: editorial collage ---------- */
+const COLLAGE = [
+  {img:'img/e/e1.webp', x:'3%',  y:'3%',  w:'30%', s:.10, r:'-1deg', alt:'Model in sunglasses on a leather sofa'},
+  {img:'img/e/e0.webp', x:'25%', y:'16%', w:'25%', s:.22, r:'1deg', alt:'Model in a painted jacket and gloves'},
+  {img:'img/e/e2.webp', x:'69%', y:'2%',  w:'26%', s:.06, r:'1.5deg', alt:'Close view of painted denim and silver rings'},
+  {img:'img/e/e3.webp', x:'44%', y:'40%', w:'40%', s:.16, r:'-1deg', alt:'Painted jeans and black boots on concrete', wide:true},
+  {img:'img/p/jacket-2.jpg', x:'8%', y:'58%', w:'27%', s:.28, r:'-2deg', alt:'Painted moto jacket on dark rock'},
+  {img:'img/p/shirt-1.jpg', x:'73%', y:'66%', w:'21%', s:.04, r:'2deg', alt:'Spray painted tuxedo shirt'}
+];
+const CAPS = [{t:'The beautiful and the broken.', x:'47%', y:'31%', s:.3},{t:'seen but not held.', x:'38%', y:'84%', s:.12}];
+const col = $('collage');
+col.innerHTML = COLLAGE.map(c => `<figure class="ph-e${c.wide ? ' wide' : ''}" style="--x:${c.x};--y:${c.y};--w:${c.w};--r:${c.r}" data-s="${c.s}"><img src="${esc(c.img)}" alt="${esc(c.alt)}" loading="lazy"></figure>`).join('')
+  + CAPS.map(c => `<p class="cap" style="--x:${c.x};--y:${c.y}" data-s="${c.s}" aria-hidden="true"><span>${esc(c.t)}</span></p>`).join('');
+const inIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); inIO.unobserve(e.target); } }), {threshold:.2});
+col.querySelectorAll('.ph-e,.cap').forEach(el => inIO.observe(el));
+
+/* ---------- Piece 4: manifesto (the brand's own words) ---------- */
+const MANIFESTO = [
+  ['Lustregothique is not a fashion brand.','It’s a contradiction that wears you.'],
+  ['We make pieces for the in-between.','The beautiful and the broken.','The soft and the severe.','The part of you that still believes','even after everything.'],
+  ['We don’t follow trends.','We follow transmissions.','Each piece is a signal —','handmade, altered, and one of one.','Some are whispers.','Some are warnings.','None are made to be safe.'],
+  ['Lustregothique is not streetwear.','It’s not luxury.','It’s a language.','A memory.','A refusal to die.'],
+  ['We design for the ones','who carry too much','and still choose to create.','For the romantic.','The lost.','The divine.','The ones becoming.'],
+  ['This is not for everyone.','It was never meant to be.']
+];
+$('manText').innerHTML = MANIFESTO.map(st => `<p class="stanza">${st.map(l => `<span class="ml">${esc(l)}</span>`).join('')}</p>`).join('');
+const lines = [...document.querySelectorAll('#manText .ml')];
+document.querySelectorAll('.manifesto .hand').forEach(el => inIO.observe(el));
+const typed = $('typed'), TYPE = 'I BECAME ART THROUGH DAMAGE.';
+const typeIO = new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting) return; typeIO.disconnect();
+  if (reduce) { typed.textContent = TYPE; typed.classList.add('done'); return; }
+  let k = 0; const tick = () => { typed.textContent = TYPE.slice(0, ++k); if (k < TYPE.length) setTimeout(tick, 60 + Math.random() * 90); else setTimeout(() => typed.classList.add('done'), 1200); }; tick();
+}, {threshold:1});
+typeIO.observe(typed);
+
+/* one scroll loop drives the collage drift and the manifesto ink */
+let sTick = false;
+function onScroll(){
+  sTick = false;
+  const vh = innerHeight, cr = col.getBoundingClientRect();
+  if (cr.bottom > 0 && cr.top < vh && innerWidth > 700) {
+    const prog = (vh - cr.top) / (vh + cr.height) - .5;
+    col.querySelectorAll('[data-s]').forEach(el => el.style.setProperty('--ty', (-prog * +el.dataset.s * 900).toFixed(1) + 'px'));
+  }
+  const mid = vh * .55;
+  for (const l of lines) {
+    const r = l.getBoundingClientRect();
+    if (r.bottom < -200 || r.top > vh + 200) continue;
+    const d = Math.abs(r.top + r.height / 2 - mid) / (vh * .45);
+    l.style.setProperty('--o', Math.max(.12, Math.min(1, 1.25 - d)).toFixed(2));
+  }
+}
+if (!reduce) { addEventListener('scroll', () => { if (!sTick) { sTick = true; requestAnimationFrame(onScroll); } }, {passive:true}); addEventListener('resize', onScroll); onScroll(); }
+
 }

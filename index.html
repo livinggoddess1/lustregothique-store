@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lustregothique opening screen</title>
-<meta name="claude:search" content="A working prototype of the opening screen of Lustregothique, a hand-painted gothic streetwear label: utility bar, centred blackletter logo, mega-menu, a full-screen photo slideshow of painted leather jackets on coastal rocks with a magnifying loupe, and a photo category carousel. Visitors can open menus, search, the bag, wishlist and a ship-to country picker. Like a luxury fashion house homepage.">
+<meta name="claude:search" content="A working prototype of the Lustregothique store: a white, paper-textured luxury storefront with a script logo, Garamond type, a photo slideshow hero with a magnifying loupe, category tiles, a numbered product listing that opens product pages with animated transitions, a scroll-driven editorial photo collage and the brand manifesto that inks in line by line. Like a fashion house or gallery website.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=Pirata+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Mrs+Saint+Delafield&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><span class="lbl">Search</span>
       </button>
     </div>
-    <a class="logo" href="#main" aria-label="Lustregothique home">Lustregothique</a>
+    <a class="logo" href="#main" aria-label="Lustregothique home"><img src="img/brand/logo.png" alt="Lustregothique"></a>
     <div class="hdr-right">
       <button class="icon" data-drawer="account" aria-label="Account">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg>
@@ -71,7 +71,7 @@
   <!-- PIECE 1E: Category carousel -->
   <section class="tiles-band" id="tiles" aria-labelledby="tilesTitle">
     <div class="tiles-head">
-      <h2 id="tilesTitle">Enter the world of Lustregothique</h2>
+      <h2 id="tilesTitle">Pieces for the in-between</h2>
       <div class="arrows">
         <button class="icon round" id="prev" aria-label="Previous categories"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button class="icon round" id="next" aria-label="Next categories"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -84,11 +84,34 @@
   <!-- PIECE 2: Product listing -->
   <section class="listing" id="listing" aria-labelledby="listTitle">
     <div class="list-head">
-      <h2 id="listTitle">The coast collection</h2>
+      <h2 id="listTitle">Made by Lo</h2>
       <p class="count-line" id="countLine" aria-live="polite"></p>
     </div>
     <div class="filters scroll" id="filters" role="toolbar" aria-label="Filter by category"></div>
     <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- PIECE 3: Editorial collage -->
+  <section class="edit" id="editorial" aria-labelledby="editTitle">
+    <h2 id="editTitle" class="vh">Editorial</h2>
+    <div class="collage" id="collage"></div>
+  </section>
+
+  <!-- PIECE 4: Manifesto -->
+  <section class="manifesto" id="manifesto" aria-labelledby="manTitle">
+    <div class="sheet">
+      <img class="man-logo" src="img/brand/logo.png" alt="">
+      <h2 id="manTitle">Manifesto</h2>
+      <div id="manText"></div>
+      <p class="hand note-a" aria-hidden="true"><span>seen<br>but not<br>held.</span></p>
+      <p class="hand note-b" aria-hidden="true"><span>admire<br>without<br>possession.</span></p>
+      <p class="typed" id="typed" aria-label="I became art through damage."></p>
+      <p class="hand motto"><span>life is a game and living is the prize.</span></p>
+      <p class="star" aria-hidden="true">✦</p>
+      <p class="ml end">You don’t wear Lustregothique.<br>It becomes part of what survives.</p>
+      <img class="man-sign" src="img/brand/logo.png" alt="Lustregothique">
+      <p class="year">MMXXVI</p>
+    </div>
   </section>
 
   <!-- Template map -->
@@ -103,7 +126,7 @@
 <div class="scrim" id="scrim" hidden></div>
 
 <aside class="drawer left" id="drawerNav" aria-label="Menu" hidden>
-  <div class="drawer-head"><span class="logo sm">Lustregothique</span><button class="icon" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <div class="drawer-head"><span class="logo sm"><img src="img/brand/logo.png" alt="Lustregothique"></span><button class="icon" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div id="accordion"></div>
 </aside>
 
