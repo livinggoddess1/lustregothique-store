@@ -2,7 +2,20 @@
 
 A luxury-house storefront for Lustregothique. It is built in plain HTML, CSS and JavaScript, with no build step. To see it, open `index.html` in a browser.
 
-The structure follows what Hermès, Givenchy and the Patek Philippe boutique in Atlanta have in common. It is built piece by piece, and each piece is marked with a `PIECE n` comment in `index.html` and `app.js`.
+The structure follows hermes.com: a calm header (Menu and Search on the left, the logo centred, account, wishlist and bag on the right), a two-level side menu, and a homepage in Hermès order. It has three pages that switch with a transition: home (`#home`), shop (`#shop`) and manifesto (`#manifesto`). Product pages open over them.
+
+### Homepage, top to bottom
+
+1. A full-width photo slideshow with words centred over it
+2. "Discover the world of Lustregothique": a category carousel
+3. "Products for the theme": a product carousel
+4. A full-width promo banner
+5. An editorial collage ("Styled by Lo")
+6. A split story block that leads to the manifesto
+7. A service strip
+8. The newsletter and footer, shared by every page
+
+Links that have no page yet are marked `data-soon` and show a short note when clicked.
 
 ## Files
 

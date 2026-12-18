@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lustregothique opening screen</title>
-<meta name="claude:search" content="A working prototype of the Lustregothique store: a white, paper-textured luxury storefront with a script logo, Garamond type, a photo slideshow hero with a magnifying loupe, category tiles, a numbered product listing that opens product pages with animated transitions, a scroll-driven editorial photo collage and the brand manifesto that inks in line by line. Like a fashion house or gallery website.">
+<title>Lustregothique</title>
+<meta name="claude:search" content="A working prototype of the Lustregothique online store, laid out like a luxury fashion house site: a minimal header with a centred script logo, a sliding side menu, a full-width photo hero, category and product carousels, promo banners, an editorial collage, a service strip, a newsletter and a full footer, plus a shop page, product pages with animated transitions and the brand manifesto. White paper look with Garamond type.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Mrs+Saint+Delafield&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -12,96 +12,110 @@
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 
-<!-- PIECE 1A: Utility bar -->
-<div class="util">
-  <button class="linkish" id="localeBtn" aria-haspopup="dialog">Ship to: <span id="shipTo">United States (USD)</span></button>
-  <a href="#appointment" class="linkish">Book a <span class="long">private </span>appointment</a>
-</div>
-
-<!-- PIECE 1B: Header -->
+<!-- HEADER: Menu + Search | logo | account, wishlist, bag -->
 <header class="hdr" id="hdr">
   <div class="hdr-row">
     <div class="hdr-left">
       <button class="icon menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawerNav">
-        <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg><span>Menu</span>
+        <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg><span class="lbl">Menu</span>
       </button>
-      <button class="icon" id="searchBtn" aria-label="Search">
+      <button class="search-pill" id="searchBtn" aria-label="Search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><span class="lbl">Search</span>
       </button>
     </div>
-    <a class="logo" href="#main" aria-label="Lustregothique home"><img src="img/brand/logo.png" alt="Lustregothique"></a>
+    <a class="logo" href="#home" data-view="home" aria-label="Lustregothique home"><img src="img/brand/logo.png" alt="Lustregothique"></a>
     <div class="hdr-right">
-      <button class="icon" data-drawer="account" aria-label="Account">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg>
-      </button>
-      <button class="icon" data-drawer="wishlist" aria-label="Wishlist">
-        <svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>
-      </button>
-      <button class="icon" data-drawer="bag" aria-label="Bag, 0 items">
-        <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="bagCount">0</span>
-      </button>
+      <button class="icon" data-drawer="account" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg></button>
+      <button class="icon" data-drawer="wishlist" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg></button>
+      <button class="icon" data-drawer="bag" aria-label="Bag, 0 items"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="bagCount">0</span></button>
     </div>
   </div>
-  <!-- PIECE 1C: Category menu (desktop) -->
-  <nav class="nav" aria-label="Main">
-    <ul id="navList"></ul>
-  </nav>
-  <div class="mega" id="mega" hidden></div>
 </header>
 
 <main id="main">
-  <!-- PIECE 1D: Hero -->
+<!-- ===================== VIEW: HOME ===================== -->
+<div class="view" id="v-home" data-name="home">
+
+  <!-- H1 Hero: full-width slideshow -->
   <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured looks">
-    <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
-    <canvas class="mist" id="mist" aria-hidden="true"></canvas>
-    <div class="hero-inner">
-      <div class="hero-copy" id="heroCopy" aria-live="polite"></div>
-      <div class="frame" id="frame">
-        <div class="slides" id="slides"></div>
-        <div class="loupe" id="loupe" aria-hidden="true"></div>
-        <p class="hint" id="hint">Hover to look closer</p>
-      </div>
-    </div>
+    <div class="slides" id="slides"></div>
+    <div class="hero-copy" id="heroCopy" aria-live="polite"></div>
     <div class="hero-ctrl">
       <div class="dots" id="dots" role="tablist" aria-label="Choose a look"></div>
       <button class="icon round" id="heroPause" aria-label="Pause slideshow"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
     </div>
   </section>
 
-  <!-- PIECE 1E: Category carousel -->
-  <section class="tiles-band" id="tiles" aria-labelledby="tilesTitle">
-    <div class="tiles-head">
-      <h2 id="tilesTitle">Pieces for the in-between</h2>
-      <div class="arrows">
-        <button class="icon round" id="prev" aria-label="Previous categories"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="icon round" id="next" aria-label="Next categories"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      </div>
+  <!-- H2 Discover the world: category carousel -->
+  <section class="band" id="tiles" aria-labelledby="tilesTitle">
+    <div class="band-head"><h2 id="tilesTitle">Discover the world of Lustregothique</h2></div>
+    <div class="rail-wrap">
+      <button class="icon round rail-btn prev" data-rail="tileRow" data-dir="-1" aria-label="Previous categories"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="tiles rail" id="tileRow" tabindex="0" aria-label="Categories"></div>
+      <button class="icon round rail-btn next" data-rail="tileRow" data-dir="1" aria-label="Next categories"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="tiles" id="tileRow" tabindex="0" aria-label="Categories"></div>
-    <p class="note">Headlines, collection names, product names and prices are placeholders. Photos are yours.</p>
   </section>
 
-  <!-- PIECE 2: Product listing -->
+  <!-- H3 Products for the theme -->
+  <section class="band" aria-labelledby="themeTitle">
+    <div class="band-head"><p class="kicker">Products for the theme</p><h2 id="themeTitle">Painted by hand</h2></div>
+    <div class="rail-wrap">
+      <button class="icon round rail-btn prev" data-rail="prodRow" data-dir="-1" aria-label="Previous products"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="rail prods" id="prodRow" tabindex="0" aria-label="Products"></div>
+      <button class="icon round rail-btn next" data-rail="prodRow" data-dir="1" aria-label="Next products"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="center"><a class="btn line" href="#shop" data-view="shop">Discover all pieces</a></p>
+  </section>
+
+  <!-- H4 Promo banner: full width -->
+  <section class="promo" aria-labelledby="promo1">
+    <div class="promo-img"><img src="img/e/e3.webp" alt="Legs in white paint-splattered jeans and black boots on concrete" loading="lazy"></div>
+    <div class="promo-txt"><h2 id="promo1">Discover the painted denim</h2><a class="btn" href="#shop" data-view="shop" data-setcat="Painted denim">Discover</a></div>
+  </section>
+
+  <!-- H5 Editorial collage -->
+  <section class="edit" id="editorial" aria-labelledby="editTitle">
+    <div class="band-head"><p class="kicker">Editorial</p><h2 id="editTitle">Styled by Lo</h2></div>
+    <div class="collage" id="collage"></div>
+  </section>
+
+  <!-- H6 Promo split: the house -->
+  <section class="split" aria-labelledby="houseTitle">
+    <div class="split-img"><img src="img/p/jacket-3.jpg" alt="Painted jacket on a rock as a wave breaks below" loading="lazy"></div>
+    <div class="split-txt">
+      <p class="kicker">The House</p>
+      <h2 id="houseTitle">Not a fashion brand. A contradiction that wears you.</h2>
+      <p>We make pieces for the in-between. The beautiful and the broken. The soft and the severe.</p>
+      <a class="btn line" href="#manifesto" data-view="manifesto">Read the manifesto</a>
+    </div>
+  </section>
+
+  <!-- H7 Service strip -->
+  <section class="services" aria-label="Our services">
+    <ul id="services"></ul>
+  </section>
+</div>
+
+<!-- ===================== VIEW: SHOP (category page) ===================== -->
+<div class="view" id="v-shop" data-name="shop" hidden>
   <section class="listing" id="listing" aria-labelledby="listTitle">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#home" data-view="home">Home</a> / <span id="crumbCat">All pieces</span></nav>
     <div class="list-head">
-      <h2 id="listTitle">Made by Lo</h2>
+      <h1 id="listTitle">Made by Lo</h1>
       <p class="count-line" id="countLine" aria-live="polite"></p>
     </div>
     <div class="filters scroll" id="filters" role="toolbar" aria-label="Filter by category"></div>
     <div class="grid" id="grid"></div>
+    <p class="note">Product names, prices and descriptions are placeholders. Photos are the brand's own.</p>
   </section>
+</div>
 
-  <!-- PIECE 3: Editorial collage -->
-  <section class="edit" id="editorial" aria-labelledby="editTitle">
-    <h2 id="editTitle" class="vh">Editorial</h2>
-    <div class="collage" id="collage"></div>
-  </section>
-
-  <!-- PIECE 4: Manifesto -->
-  <section class="manifesto" id="manifesto" aria-labelledby="manTitle">
+<!-- ===================== VIEW: MANIFESTO ===================== -->
+<div class="view" id="v-manifesto" data-name="manifesto" hidden>
+  <section class="manifesto" id="manifesto-sec" aria-labelledby="manTitle">
     <div class="sheet">
       <img class="man-logo" src="img/brand/logo.png" alt="">
-      <h2 id="manTitle">Manifesto</h2>
+      <h1 id="manTitle">Manifesto</h1>
       <div id="manText"></div>
       <p class="hand note-a" aria-hidden="true"><span>seen<br>but not<br>held.</span></p>
       <p class="hand note-b" aria-hidden="true"><span>admire<br>without<br>possession.</span></p>
@@ -112,22 +126,40 @@
       <img class="man-sign" src="img/brand/logo.png" alt="Lustregothique">
       <p class="year">MMXXVI</p>
     </div>
+    <p class="center"><a class="btn" href="#shop" data-view="shop">Discover the pieces</a></p>
   </section>
-
-  <!-- Template map -->
-  <section class="map" aria-labelledby="mapTitle">
-    <h2 id="mapTitle">Template map</h2>
-    <p>The homepage is built piece by piece. This page is piece 1.</p>
-    <ol id="mapList"></ol>
-  </section>
+</div>
 </main>
+
+<!-- NEWSLETTER + FOOTER -->
+<section class="letter" aria-labelledby="letterTitle">
+  <h2 id="letterTitle">Receive our letters</h2>
+  <p>New pieces, transmissions and private events, first.</p>
+  <form id="letterForm" class="letter-form" novalidate>
+    <label class="vh" for="letterEmail">Email address</label>
+    <input id="letterEmail" type="email" placeholder="Email address" autocomplete="email" required>
+    <button class="btn" type="submit">Subscribe</button>
+  </form>
+  <p class="msg" id="letterMsg" aria-live="polite"></p>
+</section>
+<footer class="foot">
+  <div class="foot-cols" id="footCols"></div>
+  <div class="foot-base">
+    <button class="linkish" id="localeBtn" aria-haspopup="dialog">Ship to: <span id="shipTo">United States (USD)</span></button>
+    <span class="social"><a href="#home">Instagram</a><a href="#home">TikTok</a><a href="#home">Pinterest</a></span>
+    <span>© MMXXVI Lustregothique</span>
+  </div>
+</footer>
 
 <!-- Overlays -->
 <div class="scrim" id="scrim" hidden></div>
 
-<aside class="drawer left" id="drawerNav" aria-label="Menu" hidden>
-  <div class="drawer-head"><span class="logo sm"><img src="img/brand/logo.png" alt="Lustregothique"></span><button class="icon" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-  <div id="accordion"></div>
+<aside class="drawer left menu" id="drawerNav" aria-label="Menu" hidden>
+  <div class="drawer-head"><button class="icon" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg><span class="lbl">Close</span></button></div>
+  <div class="menu-viewport">
+    <div class="menu-l1" id="menuL1"></div>
+    <div class="menu-l2" id="menuL2" aria-hidden="true"></div>
+  </div>
 </aside>
 
 <aside class="drawer right" id="drawerSide" aria-labelledby="sideTitle" hidden>

@@ -26,7 +26,7 @@ const TILES = [
 
 const SLIDES = [
   {img:'img/e/e1.webp', bg:'img/e/e1-bg.jpg', kicker:'Made by Lo', title:'A contradiction that wears you', sub:'Pieces for the in-between. The beautiful and the broken, the soft and the severe.', cta:'Shop the pieces', alt:'Model in sunglasses and a painted jacket lounging on a black leather sofa'},
-  {img:'img/e/e3.webp', bg:'img/e/e3-bg.jpg', pos:'60% 50%', kicker:'Painted denim', title:'Handmade, altered, one of one', sub:'Every pair is painted by hand, so none are made to be the same.', cta:'See the denim', alt:'Legs in white paint-splattered jeans and black boots stretched out on concrete'},
+  {img:'img/e/e3.webp', bg:'img/e/e3-bg.jpg', pos:'60% 50%', cat:'Painted denim', kicker:'Painted denim', title:'Handmade, altered, one of one', sub:'Every pair is painted by hand, so none are made to be the same.', cta:'See the denim', alt:'Legs in white paint-splattered jeans and black boots stretched out on concrete'},
   {img:'img/hero1.jpg', bg:'img/hero1-bg.jpg', kicker:'New season', title:'The painted moto jacket', sub:'Bone-white leather, studs and black splatter, shot where the waves hit the rocks.', cta:'Discover the jacket', alt:'Painted white leather moto jacket on a hanger against a rock, surf breaking below'},
   {img:'img/hero2.jpg', pos:'78% 50%', bg:'img/hero2-bg.jpg', kicker:'Lookbook', title:'Where the tide breaks', sub:'The coast edit: painted leather against stone, salt and spray.', cta:'View the lookbook', alt:'Painted jacket hanging on a cliff face beside crashing waves'},
   {img:'img/hero3.jpg', bg:'img/hero3-bg.jpg', kicker:'Up close', title:'Studs, splatter, bone white', sub:'Look closer: every jacket carries its own marks.', cta:'See the details', alt:'Close view of the studded painted jacket lying on dark rock'},
@@ -48,20 +48,8 @@ const PRODUCTS = CATALOG.map(p => [p.name, p.cat, p.price, p.id]);
 const TRENDING = ['Moto jacket','Painted jeans','Hoodie','Platform boots','Gifts under $200'];
 
 const COUNTRIES = [['United States','USD'],['Canada','CAD'],['United Kingdom','GBP'],['France','EUR'],['Germany','EUR'],['Japan','JPY'],['Australia','AUD']];
-
-const PIECES = [
-  ['Opening screen','Utility bar, header, menu, hero, category carousel'],
-  ['Product listing','Numbered pieces, product pages, add to bag'],
-  ['Editorial collage','Overlapping photos that drift on scroll'],
-  ['Manifesto','The brand voice, inking in line by line'],
-  ['Private appointment','Booking invitation, in store or by video'],
-  ['Service promises','Delivery, returns, payment, client service hours'],
-  ['Newsletter','The inner circle signup'],
-  ['Footer','Four columns, social links, legal, ship-to']
-];
-
 /* ---------- State ---------- */
-let currency = 'USD', country = 'United States', openMega = -1, lastFocus = null;
+let currency = 'USD', country = 'United States', lastFocus = null;
 try { const s = JSON.parse(localStorage.getItem('lg-locale')); if (s) [country, currency] = s; } catch {}
 let bag = [], wish = [], pdpIdx = -1;
 try { bag = JSON.parse(localStorage.getItem('lg-bag')) || []; wish = JSON.parse(localStorage.getItem('lg-wish')) || []; } catch {}
@@ -70,25 +58,21 @@ bag = bag.filter(it => byId[it.id]); wish = wish.filter(id => byId[id]);
 const save = () => { try { localStorage.setItem('lg-bag', JSON.stringify(bag)); localStorage.setItem('lg-wish', JSON.stringify(wish)); } catch {} };
 const fmt = n => { try { return new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits:0}).format(n); } catch { return '$'+n; } };
 
-/* ---------- Render ---------- */
-const link = t => `<a href="#main">${esc(t)}</a>`;
-$('navList').innerHTML = MENU.map((m,i) => `<li><button aria-expanded="false" aria-controls="mega" data-i="${i}">${esc(m.name)}</button></li>`).join('');
-
-function renderMega(i){
+/* ---------- Side menu: universes, then a second panel slides in ---------- */
+const CATNAMES = new Set(CATALOG.map(p => p.cat));
+const mlink = t => `<a href="#shop" data-view="shop" data-setcat="${CATNAMES.has(t) ? esc(t) : 'All'}">${esc(t)}</a>`;
+const CHEV = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+$('menuL1').innerHTML = `<ul class="l1">${MENU.map((m,i) => `<li><button data-l2="${i}">${esc(m.name)}${CHEV}</button></li>`).join('')}</ul>
+  <ul class="l1-small"><li><a href="#shop" data-view="shop" data-setcat="All">All pieces</a></li><li><a href="#manifesto" data-view="manifesto">The manifesto</a></li><li><a href="#home" data-soon>Book a private appointment</a></li><li><a href="#home" data-soon>Client service</a></li></ul>`;
+function openL2(i){
   const m = MENU[i];
-  $('mega').innerHTML = `<div class="mega-in">${m.groups.map(([h,items]) =>
-    `<div><h3>${esc(h)}</h3><ul>${items.map(x=>`<li>${link(x)}</li>`).join('')}</ul></div>`).join('')}
-    <div><ul><li><a class="all" href="#main">View all ${esc(m.name.toLowerCase())}</a></li></ul></div>
-    <a class="feature" href="#main"><small>${esc(m.feature[0])}</small><b>${esc(m.feature[1])}</b></a></div>`;
+  $('menuL2').innerHTML = `<button class="back linkish" data-l1><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>${esc(m.name)}</h2>${m.groups.map(([h,items]) => `<h3>${esc(h)}</h3><ul>${items.map(x => `<li>${mlink(x)}</li>`).join('')}</ul>`).join('')}<p><a class="all" href="#shop" data-view="shop" data-setcat="All">View all</a></p><a class="feature" href="#shop" data-view="shop" data-setcat="All"><small>${esc(m.feature[0])}</small><b>${esc(m.feature[1])}</b></a>`;
+  $('drawerNav').classList.add('deep'); $('menuL2').setAttribute('aria-hidden','false'); $('menuL1').setAttribute('aria-hidden','true');
+  $('menuL2').querySelector('.back').focus();
 }
+function closeL2(){ $('drawerNav').classList.remove('deep'); $('menuL2').setAttribute('aria-hidden','true'); $('menuL1').setAttribute('aria-hidden','false'); }
 
-$('accordion').innerHTML = MENU.map((m,i) => `<div class="acc"><button aria-expanded="false" aria-controls="acc${i}">${esc(m.name)}</button>
-  <div class="panel" id="acc${i}" hidden>${m.groups.map(([h,items]) => `<h3>${esc(h)}</h3>${items.map(link).join('')}`).join('')}
-  <a href="#main" class="all"><b>View all</b></a></div></div>`).join('');
-
-$('tileRow').innerHTML = TILES.map(t => `<a class="tile" href="#listing" data-cat="${esc(t.name)}"><div class="art"><img src="${esc(t.img)}" alt="" loading="lazy"></div><span>${esc(t.name)}</span></a>`).join('');
-
-$('mapList').innerHTML = PIECES.map(([a,b],i) => `<li class="${i<4?'now':''}"><em>${i<4?'Piece '+(i+1)+' · built':'Piece '+(i+1)}</em><b>${esc(a)}</b>${esc(b)}</li>`).join('');
+$('tileRow').innerHTML = TILES.map(t => `<a class="tile" href="#shop" data-cat="${esc(t.name)}"><div class="art"><img src="${esc(t.img)}" alt="" loading="lazy"></div><span>${esc(t.name)}</span></a>`).join('');
 
 function renderLocale(){
   $('shipTo').textContent = `${country} (${currency})`;
@@ -119,14 +103,15 @@ function renderSide(kind){
   if (!items) { $('sideBody').innerHTML = ACCOUNT; return; }
   if (!items.length) {
     $('sideBody').innerHTML = kind === 'bag'
-      ? `<p class="empty">Your bag is empty.</p><div class="stack"><a class="btn" href="#listing" data-close>Continue shopping</a></div>`
-      : `<p class="empty">Save pieces you love with the heart icon and they will wait for you here.</p><div class="stack"><a class="btn line" href="#listing" data-close>Explore the collection</a></div>`;
+      ? `<p class="empty">Your bag is empty.</p><div class="stack"><a class="btn" href="#shop" data-view="shop">Continue shopping</a></div>`
+      : `<p class="empty">Save pieces you love with the heart icon and they will wait for you here.</p><div class="stack"><a class="btn line" href="#shop" data-view="shop">Explore the collection</a></div>`;
     return;
   }
   const rows = items.map((it,i) => { const p = byId[it.id]; return `<li><img src="${esc(p.imgs[0])}" alt=""><div><button class="linkish res" data-pid="${esc(p.id)}">${esc(p.name)}</button><small>${it.size ? 'Size ' + esc(it.size) + ' · ' : ''}${esc(fmt(p.price))}</small></div><button class="rm" data-rm="${kind}:${i}">Remove</button></li>`; }).join('');
-  const total = kind === 'bag' ? `<div class="total"><span>Subtotal</span><span>${esc(fmt(bag.reduce((t,it) => t + byId[it.id].price, 0)))}</span></div><div class="stack"><button class="btn">Checkout</button><a class="btn line" href="#listing" data-close>Continue shopping</a></div>` : '';
+  const total = kind === 'bag' ? `<div class="total"><span>Subtotal</span><span>${esc(fmt(bag.reduce((t,it) => t + byId[it.id].price, 0)))}</span></div><div class="stack"><button class="btn">Checkout</button><a class="btn line" href="#shop" data-view="shop">Continue shopping</a></div>` : '';
   $('sideBody').innerHTML = `<ul class="line-items">${rows}</ul>${total}`;
 }
+
 
 /* ---------- Open and close layers ---------- */
 const layers = ['drawerNav','drawerSide','searchPanel','localeModal'];
@@ -144,18 +129,9 @@ function closeAll(restore = true){
   layers.forEach(l => $(l).hidden = true);
   $('scrim').hidden = true;
   $('menuBtn').setAttribute('aria-expanded','false');
-  document.body.classList.remove('locked');
-  closeMega();
+  closeL2();
+  if (pdpIdx < 0) document.body.classList.remove('locked');
   if (restore && lastFocus) { lastFocus.focus(); lastFocus = null; }
-}
-function closeMega(){
-  openMega = -1; $('mega').hidden = true;
-  document.querySelectorAll('#navList button').forEach(b => b.setAttribute('aria-expanded','false'));
-}
-function showMega(i){
-  if (openMega === i) return;
-  openMega = i; renderMega(i); $('mega').hidden = false;
-  document.querySelectorAll('#navList button').forEach(b => b.setAttribute('aria-expanded', String(+b.dataset.i === i)));
 }
 
 /* ---------- Events ---------- */
@@ -164,8 +140,11 @@ $('searchBtn').addEventListener('click', () => openLayer('searchPanel'));
 $('localeBtn').addEventListener('click', () => openLayer('localeModal'));
 $('scrim').addEventListener('click', () => closeAll());
 $('localeModal').addEventListener('click', e => { if (e.target.id === 'localeModal') closeAll(); });
-
 document.querySelectorAll('[data-drawer]').forEach(b => b.addEventListener('click', () => { closePdp(true); renderSide(b.dataset.drawer); openLayer('drawerSide'); }));
+$('drawerNav').addEventListener('click', e => {
+  const b = e.target.closest('[data-l2]'); if (b) return openL2(+b.dataset.l2);
+  if (e.target.closest('[data-l1]')) { closeL2(); $('menuL1').querySelector('[data-l2]').focus(); }
+});
 
 document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) closeAll(!e.target.closest('a'));
@@ -175,46 +154,31 @@ document.addEventListener('click', e => {
   if (loc) {
     country = loc.dataset.c; currency = loc.dataset.cur;
     try { localStorage.setItem('lg-locale', JSON.stringify([country, currency])); } catch {}
-    renderLocale(); renderSearch(); renderGrid(false); if (pdpIdx > -1) renderInfo(); closeAll();
+    renderLocale(); renderSearch(); renderGrid(false); renderProducts(); if (pdpIdx > -1) renderInfo(); closeAll();
   }
-  if (openMega > -1 && !e.target.closest('.hdr')) closeMega();
-});
-
-const nav = $('navList');
-nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) openMega === +b.dataset.i ? closeMega() : showMega(+b.dataset.i); });
-nav.addEventListener('mouseover', e => { const b = e.target.closest('button'); if (b && matchMedia('(hover:hover)').matches) showMega(+b.dataset.i); });
-$('hdr').addEventListener('mouseleave', () => { if (matchMedia('(hover:hover)').matches) closeMega(); });
-$('mega').addEventListener('click', e => { if (e.target.closest('a')) closeMega(); });
-
-$('accordion').addEventListener('click', e => {
-  const b = e.target.closest('.acc > button');
-  if (b) { const open = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!open)); $(b.getAttribute('aria-controls')).hidden = open; }
-  else if (e.target.closest('a')) closeAll(false);
 });
 
 $('q').addEventListener('input', renderSearch);
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (openMega > -1) closeMega(); else if (!$('drawerSide').hidden || !$('searchPanel').hidden) closeAll(); else if (pdpIdx > -1) closePdp(); else closeAll(); }
+  if (e.key === 'Escape') { if (layers.some(l => !$(l).hidden)) closeAll(); else if (pdpIdx > -1) closePdp(); }
   if (pdpIdx > -1 && $('drawerSide').hidden) { if (e.key === 'ArrowRight') stepPdp(1); if (e.key === 'ArrowLeft') stepPdp(-1); }
 });
 
-const row = $('tileRow');
-const step = dir => { const t = row.querySelector('.tile'); row.scrollBy({left: dir * (t ? t.offsetWidth + 14 : 300), behavior:'smooth'}); };
-$('prev').addEventListener('click', () => step(-1));
-$('next').addEventListener('click', () => step(1));
-row.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
+/* carousels: arrow buttons and arrow keys move one item */
+const railStep = (rail, dir) => { const it = rail.firstElementChild; rail.scrollBy({left: dir * (it ? it.offsetWidth + 16 : 300), behavior: reduce ? 'auto' : 'smooth'}); };
+document.querySelectorAll('[data-rail]').forEach(b => b.addEventListener('click', () => railStep($(b.dataset.rail), +b.dataset.dir)));
+document.querySelectorAll('.rail').forEach(r => r.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); railStep(r, 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); railStep(r, -1); } }));
 
 
-/* ---------- Piece 1D: photo slideshow hero ---------- */
-const hero = $('hero'), frame = $('frame'), loupe = $('loupe');
+/* ---------- Hero: full-width slideshow ---------- */
+const hero = $('hero');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DUR = 7000;
 hero.style.setProperty('--dur', DUR / 1000 + 's');
 $('slides').innerHTML = SLIDES.map((sl,i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${SLIDES.length}"><img src="${esc(sl.img)}" style="object-position:${esc(sl.pos || '50% 50%')}" alt="${esc(sl.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join('');
-$('heroBg').innerHTML = SLIDES.map(sl => `<div style="background-image:url('${esc(sl.bg)}')"></div>`).join('');
-$('dots').innerHTML = SLIDES.map((sl,i) => `<button role="tab" aria-label="${esc(sl.title)}"><i></i></button>`).join('');
-const slides = [...$('slides').children], bgs = [...$('heroBg').children], dots = [...$('dots').children];
+$('dots').innerHTML = SLIDES.map(sl => `<button role="tab" aria-label="${esc(sl.title)}"><i></i></button>`).join('');
+const slides = [...$('slides').children], dots = [...$('dots').children];
 let cur = -1, paused = false;
 
 function go(i){
@@ -223,13 +187,11 @@ function go(i){
   slides.forEach((el,k) => { el.classList.toggle('prev', k === cur); el.classList.remove('on'); });
   void slides[i].offsetWidth;
   slides[i].classList.add('on');
-  bgs.forEach((el,k) => el.classList.toggle('on', k === i));
   dots.forEach((el,k) => { el.classList.toggle('on', k === i); el.classList.toggle('done', k < i); el.setAttribute('aria-selected', String(k === i)); });
   const sl = SLIDES[i];
-  $('heroCopy').innerHTML = `<p class="kicker">${esc(sl.kicker)}</p><h1 class="reveal">${sl.title.split(' ').map((w,k)=>`<span class="w"><span style="--i:${k}">${esc(w)}</span></span>`).join(' ')}</h1><p class="sub">${esc(sl.sub)}</p><a class="btn" href="#listing">${esc(sl.cta)}</a>`;
+  $('heroCopy').innerHTML = `<p class="kicker">${esc(sl.kicker)}</p><h2 class="reveal">${sl.title.split(' ').map((w,k)=>`<span class="w"><span style="--i:${k}">${esc(w)}</span></span>`).join(' ')}</h2><a class="btn light" href="#shop" data-view="shop" data-setcat="${esc(sl.cat || 'All')}">${esc(sl.cta)}</a>`;
   cur = i;
 }
-// advance when the progress bar finishes, so pausing the bar pauses the show
 dots.forEach((d,k) => {
   d.addEventListener('click', () => go(k));
   d.querySelector('i').addEventListener('animationend', () => { if (k === cur) go(cur + 1); });
@@ -242,79 +204,15 @@ function setPaused(p){
 $('heroPause').addEventListener('click', () => setPaused(!paused));
 if (reduce) setPaused(true);
 go(0);
-
 hero.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
-
-/* swipe on touch screens */
 let sx = null;
-frame.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sx = e.clientX; });
-frame.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) go(cur + (e.clientX < sx ? 1 : -1)); sx = null; });
-frame.addEventListener('pointercancel', () => { sx = null; });
+hero.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sx = e.clientX; });
+hero.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) go(cur + (e.clientX < sx ? 1 : -1)); sx = null; });
+hero.addEventListener('pointercancel', () => { sx = null; });
 
-/* parallax: the photo and its blurred backdrop drift apart with the cursor */
-hero.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse' || reduce) return;
-  const r = hero.getBoundingClientRect();
-  hero.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5) * 2);
-  hero.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5) * 2);
-});
-hero.addEventListener('pointerleave', () => { hero.style.setProperty('--px', 0); hero.style.setProperty('--py', 0); });
-
-/* detail loupe: hover the photo to magnify the paintwork */
-const Z = 2.6, L = 180;
-frame.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hero.classList.add('paused'); $('hint').classList.add('gone'); } });
-frame.addEventListener('pointerleave', () => { loupe.classList.remove('on'); if (!paused) hero.classList.remove('paused'); });
-frame.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse') return;
-  const img = slides[cur].querySelector('img');
-  if (!img.naturalWidth) return;
-  const r = frame.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  const sc = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight);
-  const [px, py] = (SLIDES[cur].pos || '50% 50%').split(' ').map(v => parseFloat(v) / 100);
-  const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc, ox = (r.width - dw) * px, oy = (r.height - dh) * py;
-  const u = (x - ox) / dw, v = (y - oy) / dh;
-  loupe.style.left = x + 'px'; loupe.style.top = y + 'px';
-  loupe.style.backgroundImage = `url('${img.getAttribute('src')}')`;
-  loupe.style.backgroundSize = `${dw * Z}px ${dh * Z}px`;
-  loupe.style.backgroundPosition = `${L/2 - u * dw * Z}px ${L/2 - v * dh * Z}px`;
-  loupe.classList.add('on');
-});
-
-/* sea mist drifting across the backdrop */
-const cv = $('mist'), cx = cv.getContext('2d'), parts = [];
-let W = 0, H = 0, heroVisible = true;
-const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d,0,0,d,0,0); };
-const ro = new ResizeObserver(size); ro.observe(hero); size();
-const visIO = new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }); visIO.observe(hero);
-for (let i = 0; i < 70; i++) parts.push({x:Math.random(), y:Math.random(), r:.6 + Math.random()*2.2, v:.00025 + Math.random()*.0007, a:.08 + Math.random()*.22, ph:Math.random()*6});
-function frameLoop(){
-  requestAnimationFrame(frameLoop);
-  if (!heroVisible) return;
-  cx.clearRect(0, 0, W, H);
-  for (const p of parts) {
-    p.x += p.v; p.y -= p.v * .35; p.ph += .02;
-    if (p.x > 1.02) { p.x = -.02; p.y = Math.random(); }
-    if (p.y < -.02) p.y = 1.02;
-    cx.beginPath(); cx.arc(p.x * W, p.y * H + Math.sin(p.ph) * 6, p.r, 0, 7);
-    cx.fillStyle = `rgba(10,10,10,${p.a * .35})`; cx.fill();
-  }
-}
-if (!reduce) requestAnimationFrame(frameLoop);
-
-/* ---------- Piece 1E motion: photo tiles tilt and wipe in ---------- */
-document.querySelectorAll('.tile').forEach(tl => {
-  const art = tl.querySelector('.art');
-  tl.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || reduce) return;
-    const r = art.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    art.style.setProperty('--ry', ((x - .5) * 12) + 'deg'); art.style.setProperty('--rx', ((.5 - y) * 12) + 'deg');
-    art.style.setProperty('--gx', x * 100 + '%'); art.style.setProperty('--gy', y * 100 + '%');
-  });
-  tl.addEventListener('pointerleave', () => { art.style.setProperty('--rx','0deg'); art.style.setProperty('--ry','0deg'); });
-});
+/* category tiles wipe in as they scroll into view */
 const drawIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); drawIO.unobserve(e.target); } }), {threshold:.25});
 document.querySelectorAll('.tile').forEach(tl => drawIO.observe(tl));
-
 
 /* ---------- Piece 2: listing with animated filtering ---------- */
 const grid = $('grid'), EASE = 'cubic-bezier(.7,0,.2,1)';
@@ -353,7 +251,7 @@ function renderGrid(animate = true){
   if (!leaving.length) return paint();
   Promise.all(leaving.map((c,i) => c.animate([{opacity:1},{opacity:0, transform:'scale(.94)'}], {duration:220, delay:i * 25, fill:'forwards'}).finished)).then(paint);
 }
-function setCat(c){ if (c === curCat) return; curCat = c; renderFilters(); renderGrid(); }
+function setCat(c){ if (c === curCat) return; curCat = c; renderFilters(); renderGrid(); $('crumbCat').textContent = c === 'All' ? 'All pieces' : c; }
 renderFilters(); renderGrid(false);
 
 /* ---------- Piece 2B: product page that grows out of the photo ---------- */
@@ -408,7 +306,7 @@ function openPdp(id, list, fromImg){
 }
 function closePdp(instant){
   if (pdpIdx < 0) return;
-  const p = curP(), card = grid.querySelector(`[data-id="${p.id}"] .ph img`);
+  const p = curP(), card = document.querySelector(`.view:not([hidden]) [data-id="${p.id}"] .ph img`);
   const done = () => { pdp.hidden = true; pdpIdx = -1; stage.innerHTML = ''; if (layers.every(l => $(l).hidden)) document.body.classList.remove('locked'); };
   if (instant || reduce) return done();
   const cr = card && card.getBoundingClientRect();
@@ -473,11 +371,11 @@ document.addEventListener('click', e => {
   const t = e.target;
   const f = t.closest('[data-filter]'); if (f) return setCat(f.dataset.filter);
   const tile = t.closest('[data-cat]');
-  if (tile) { e.preventDefault(); setCat(tile.dataset.cat); $('listing').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); return; }
+  if (tile) { e.preventDefault(); curCat = tile.dataset.cat; renderFilters(); renderGrid(false); nav('shop'); return; }
   const w = t.closest('[data-wish]'); if (w) return toggleWish(w.dataset.wish);
-  const o = t.closest('[data-open]'); if (o) return openPdp(o.dataset.open, shown().map(p => p.id), o.querySelector('img'));
+  const o = t.closest('[data-open]'); if (o) return openPdp(o.dataset.open, o.closest('#prodRow') ? CATALOG.map(p => p.id) : shown().map(p => p.id), o.querySelector('img'));
   const pid = t.closest('[data-pid]');
-  if (pid) { closeAll(false); return openPdp(pid.dataset.pid, CATALOG.map(p => p.id), grid.querySelector(`[data-id="${pid.dataset.pid}"] .ph img`)); }
+  if (pid) { closeAll(false); return openPdp(pid.dataset.pid, CATALOG.map(p => p.id), document.querySelector(`.view:not([hidden]) [data-id="${pid.dataset.pid}"] .ph img`)); }
   const th = t.closest('[data-thumb]');
   if (th) { imgIdx = +th.dataset.thumb; setStage(curP().imgs[imgIdx], 'fade'); renderThumbs(); return; }
   const sz = t.closest('[data-size]');
@@ -502,6 +400,7 @@ col.innerHTML = COLLAGE.map(c => `<figure class="ph-e${c.wide ? ' wide' : ''}" s
   + CAPS.map(c => `<p class="cap" style="--x:${c.x};--y:${c.y}" data-s="${c.s}" aria-hidden="true"><span>${esc(c.t)}</span></p>`).join('');
 const inIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); inIO.unobserve(e.target); } }), {threshold:.2});
 col.querySelectorAll('.ph-e,.cap').forEach(el => inIO.observe(el));
+document.querySelectorAll('.promo,.split').forEach(el => inIO.observe(el));
 
 /* ---------- Piece 4: manifesto (the brand's own words) ---------- */
 const MANIFESTO = [
@@ -541,5 +440,77 @@ function onScroll(){
   }
 }
 if (!reduce) { addEventListener('scroll', () => { if (!sTick) { sTick = true; requestAnimationFrame(onScroll); } }, {passive:true}); addEventListener('resize', onScroll); onScroll(); }
+
+
+
+/* ---------- Home: products for the theme ---------- */
+function renderProducts(){ $('prodRow').innerHTML = CATALOG.map(cardHTML).join(''); }
+renderProducts();
+
+/* ---------- Service strip, footer, newsletter ---------- */
+const ICONS = {
+  truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  ret:'<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+};
+const SERVICES = [['truck','Complimentary delivery','On every order'],['ret','Returns within 30 days','Free and simple'],['cal','Private appointments','In the studio or by video'],['chat','Client service','Monday to Saturday, 10 AM to 7 PM'],['lock','Secure payment','Every order is protected']];
+$('services').innerHTML = SERVICES.map(([ic,a,b]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[ic]}</svg><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('');
+const FOOT = [
+  ['Client services', [['Contact us'],['FAQ'],['Care and repair'],['Book an appointment'],['Find a store']]],
+  ['Orders', [['Payment'],['Shipping'],['Track my order'],['Returns and exchanges']]],
+  ['The House', [['The manifesto','manifesto'],['Made by Lo','shop'],['Archive'],['Careers']]],
+  ['Legal', [['Terms of sale'],['Privacy and cookies'],['Accessibility'],['Sitemap']]]
+];
+$('footCols').innerHTML = FOOT.map(([h,ls]) => `<details class="fcol"><summary>${esc(h)}</summary><ul>${ls.map(([t,v]) => `<li>${v ? `<a href="#${v}" data-view="${v}" data-setcat="All">${esc(t)}</a>` : `<a href="#home" data-soon>${esc(t)}</a>`}</li>`).join('')}</ul></details>`).join('');
+const fcols = [...document.querySelectorAll('.fcol')];
+let wideCols = null;
+const syncCols = () => { const w = innerWidth > 700; if (w !== wideCols) { wideCols = w; fcols.forEach(d => d.open = w); } };
+syncCols(); addEventListener('resize', syncCols);
+$('letterForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('letterEmail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('letterMsg').textContent = 'Please enter a valid email address.'; $('letterEmail').focus(); return; }
+  $('letterMsg').textContent = 'Thank you. Sign-ups will be collected once a mailing service is connected to this preview.';
+  e.target.reset();
+});
+
+/* ---------- Views: home, shop and manifesto, like separate pages ---------- */
+const VIEWS = ['home','shop','manifesto'];
+let curView = 'home';
+function nav(name){ if (location.hash.slice(1) !== name) location.hash = name; else show(name); }
+function onViewShown(name){
+  if (name === 'shop') {
+    $('crumbCat').textContent = curCat === 'All' ? 'All pieces' : curCat;
+    if (!reduce) [...grid.children].forEach((c,i) => c.animate([{opacity:0, transform:'translateY(36px)'},{opacity:1, transform:'none'}], {duration:700, delay:120 + i * 60, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}));
+  }
+  if (name === 'manifesto' && !reduce) onScroll();
+  document.title = name === 'home' ? 'Lustregothique' : `${name === 'shop' ? 'Shop' : 'Manifesto'} · Lustregothique`;
+}
+function show(name){
+  if (!VIEWS.includes(name)) return;
+  closeAll(false); if (pdpIdx > -1) closePdp(true);
+  if (name === curView) { if (name === 'shop') onViewShown('shop'); scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); return; }
+  const from = $('v-' + curView), to = $('v-' + name);
+  const swap = () => {
+    from.hidden = true; to.hidden = false; scrollTo(0, 0); curView = name;
+    if (!reduce) to.animate([{opacity:0, transform:'translateY(24px)'},{opacity:1, transform:'none'}], {duration:650, easing:'cubic-bezier(.2,.8,.2,1)'});
+    onViewShown(name);
+  };
+  if (reduce) return swap();
+  from.animate([{opacity:1},{opacity:0, transform:'translateY(-12px)'}], {duration:240, easing:'ease-in', fill:'forwards'}).onfinish = () => { swap(); from.getAnimations().forEach(a => a.cancel()); };
+}
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+document.addEventListener('click', e => {
+  const soon = e.target.closest('[data-soon]');
+  if (soon) { e.preventDefault(); closeAll(false); return toast(`${soon.textContent.trim()} arrives in a later piece of the template.`); }
+  const v = e.target.closest('[data-view]');
+  if (!v) return;
+  e.preventDefault();
+  if (v.dataset.setcat && v.dataset.setcat !== curCat) { curCat = v.dataset.setcat; renderFilters(); renderGrid(false); }
+  nav(v.dataset.view);
+});
+{ const start = location.hash.slice(1); if (VIEWS.includes(start) && start !== 'home') { $('v-home').hidden = true; $('v-' + start).hidden = false; curView = start; onViewShown(start); } }
 
 }
