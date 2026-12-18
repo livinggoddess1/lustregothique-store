@@ -36,13 +36,33 @@
 <!-- ===================== VIEW: HOME ===================== -->
 <div class="view" id="v-home" data-name="home">
 
-  <!-- H1 Hero: full-width slideshow -->
-  <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured looks">
-    <div class="slides" id="slides"></div>
-    <div class="hero-copy" id="heroCopy" aria-live="polite"></div>
-    <div class="hero-ctrl">
-      <div class="dots" id="dots" role="tablist" aria-label="Choose a look"></div>
-      <button class="icon round" id="heroPause" aria-label="Pause slideshow"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  <!-- PIECE 1D: Coastal campaign -->
+  <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Lustregothique campaign">
+    <div class="frame" id="frame">
+      <div class="slides" id="slides">
+        <div class="slide on" role="group" aria-roledescription="slide" aria-label="1 of 6">
+          <picture>
+            <source media="(max-width: 600px)" srcset="img/coast-portrait.webp">
+            <img src="img/coast-wide.webp" width="1120" height="840" fetchpriority="high" alt="Painted moto jacket hanging against a sea cliff as surf breaks against the rocks">
+          </picture>
+        </div>
+      </div>
+      <div class="loupe" id="loupe" aria-hidden="true"></div>
+    </div>
+    <div class="campaign-strip">
+      <div class="hero-copy" id="heroCopy" aria-live="polite">
+        <h1>The painted moto jacket</h1>
+        <a class="campaign-link" href="#shop" data-campaign-product="moto">Discover the jacket</a>
+      </div>
+      <div class="campaign-actions">
+        <button class="campaign-link" id="atelierOpen" type="button" aria-haspopup="dialog" aria-controls="atelier">Enter the atelier</button>
+        <div class="hero-ctrl">
+          <div class="dots" id="dots" role="group" aria-label="Choose a campaign photograph"></div>
+          <button class="icon" id="heroPause" type="button" aria-label="Play campaign slideshow">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -151,6 +171,33 @@
   </div>
 </footer>
 
+<!-- PIECE 1F: Optional atelier walkthrough -->
+<dialog id="atelier" class="atelier" aria-labelledby="atelierTitle">
+  <header class="atelier-head">
+    <h2 id="atelierTitle">Inside the atelier</h2>
+    <form method="dialog"><button class="campaign-link" type="submit" autofocus>Close atelier</button></form>
+  </header>
+  <div class="atelier-film" role="img" aria-label="Lustre Gothique street front"></div>
+  <div class="atelier-controls">
+    <button class="campaign-link" id="atelierPlay" type="button" disabled>Play walk</button>
+    <span id="atelierScene" aria-live="polite">Street Front</span>
+    <output id="atelierClock" for="atelierTime">0:00 / 0:26</output>
+    <input id="atelierTime" type="range" min="0" max="26" step=".02" value="0" aria-label="Walkthrough position" disabled>
+    <label>Pace <select id="atelierPace" disabled><option value=".7">Slow</option><option value="1" selected>Natural</option><option value="1.3">Brisk</option></select></label>
+  </div>
+  <div class="atelier-stops" role="group" aria-label="Camera route">
+    <button type="button" data-atelier-time="0" aria-pressed="true" disabled>Street Front</button>
+    <button type="button" data-atelier-time="8.7" aria-pressed="false" disabled>Inside the Store</button>
+    <button type="button" data-atelier-time="15.85" aria-pressed="false" disabled>Apparel Rail</button>
+    <button type="button" data-atelier-time="22.1" aria-pressed="false" disabled>Feature Wall</button>
+  </div>
+  <p id="atelierStatus" role="status" hidden></p>
+  <details class="atelier-credits">
+    <summary>Photography credits</summary>
+    <p>Exterior by <a href="https://commons.wikimedia.org/wiki/File:AllSaints_store,_Westbourne_Grove,_London_W11.jpg">Mark Ahsmann</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Interior by <a href="https://commons.wikimedia.org/wiki/File:AllSaints_Notting_Hill,_London_2011-02-12.jpg">Achim Hepp</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>). Display by <a href="https://commons.wikimedia.org/wiki/File:Vintage_apparel_store_interior_(Unsplash).jpg">Clark Street Mercantile</a> (CC0). Location photographs are cropped, graded, and composited, with adaptations under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Apparel photographs and lettering are Lustregothique’s.</p>
+  </details>
+</dialog>
+
 <!-- Overlays -->
 <div class="scrim" id="scrim" hidden></div>
 
@@ -204,6 +251,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="app.js"></script>
+<script src="atelier.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
