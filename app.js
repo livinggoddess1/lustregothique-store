@@ -25,12 +25,12 @@ const TILES = [
 ];
 
 const SLIDES = [
-  {img:'img/e/e1.webp', bg:'img/e/e1-bg.jpg', kicker:'Made by Lo', title:'A contradiction that wears you', sub:'Pieces for the in-between. The beautiful and the broken, the soft and the severe.', cta:'Shop the pieces', alt:'Model in sunglasses and a painted jacket lounging on a black leather sofa'},
-  {img:'img/e/e3.webp', bg:'img/e/e3-bg.jpg', pos:'60% 50%', cat:'Painted denim', kicker:'Painted denim', title:'Handmade, altered, one of one', sub:'Every pair is painted by hand, so none are made to be the same.', cta:'See the denim', alt:'Legs in white paint-splattered jeans and black boots stretched out on concrete'},
-  {img:'img/hero1.jpg', bg:'img/hero1-bg.jpg', kicker:'New season', title:'The painted moto jacket', sub:'Bone-white leather, studs and black splatter, shot where the waves hit the rocks.', cta:'Discover the jacket', alt:'Painted white leather moto jacket on a hanger against a rock, surf breaking below'},
-  {img:'img/hero2.jpg', pos:'78% 50%', bg:'img/hero2-bg.jpg', kicker:'Lookbook', title:'Where the tide breaks', sub:'The coast edit: painted leather against stone, salt and spray.', cta:'View the lookbook', alt:'Painted jacket hanging on a cliff face beside crashing waves'},
-  {img:'img/hero3.jpg', bg:'img/hero3-bg.jpg', kicker:'Up close', title:'Studs, splatter, bone white', sub:'Look closer: every jacket carries its own marks.', cta:'See the details', alt:'Close view of the studded painted jacket lying on dark rock'},
-  {img:'img/hero4.jpg', bg:'img/hero4-bg.jpg', kicker:'The collection', title:'Wild as the coast', sub:'Jackets, painted denim, graphic tops and boots.', cta:'Shop the collection', alt:'Jacket laid across a rock in the sea under a grey sky'}
+  {img:'img/coast-wide.webp', title:'The painted moto jacket', cta:'Discover the jacket', product:'moto', alt:'Painted moto jacket hanging against a sea cliff as surf breaks against the rocks'},
+  {img:'img/e/e1.webp', pos:'50% 47%', title:'A contradiction that wears you', cta:'Explore the editorial', target:'editorial', alt:'Model in sunglasses and a painted jacket reclining on a black leather sofa'},
+  {img:'img/e/e3.webp', pos:'60% 50%', title:'Painted by hand', cta:'Discover the denim', product:'jeans', alt:'Paint-splattered jeans and black boots stretched out on concrete'},
+  {img:'img/hero1.jpg', pos:'50% 59%', title:'Where the tide breaks', cta:'Discover the jacket', product:'moto', alt:'A wave breaking beneath the bone-white painted moto jacket'},
+  {img:'img/hero3.jpg', pos:'58% 64%', title:'Studs, splatter, bone white', cta:'See the jacket details', product:'moto', alt:'Close-up of studs, splattered leather and the jacket collar against dark rock'},
+  {img:'img/hero4.jpg', pos:'50% 64%', title:'Wild as the coast', cta:'Shop the collection', alt:'Jacket laid across a rock in the sea under a grey sky'}
 ];
 
 const I = n => 'img/p/' + n + '.jpg';
@@ -161,6 +161,7 @@ document.addEventListener('click', e => {
 $('q').addEventListener('input', renderSearch);
 
 document.addEventListener('keydown', e => {
+  if ($('atelier').open) return;
   if (e.key === 'Escape') { if (layers.some(l => !$(l).hidden)) closeAll(); else if (pdpIdx > -1) closePdp(); }
   if (pdpIdx > -1 && $('drawerSide').hidden) { if (e.key === 'ArrowRight') stepPdp(1); if (e.key === 'ArrowLeft') stepPdp(-1); }
 });
@@ -171,44 +172,116 @@ document.querySelectorAll('[data-rail]').forEach(b => b.addEventListener('click'
 document.querySelectorAll('.rail').forEach(r => r.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); railStep(r, 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); railStep(r, -1); } }));
 
 
-/* ---------- Hero: full-width slideshow ---------- */
-const hero = $('hero');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DUR = 7000;
-hero.style.setProperty('--dur', DUR / 1000 + 's');
-$('slides').innerHTML = SLIDES.map((sl,i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${SLIDES.length}"><img src="${esc(sl.img)}" style="object-position:${esc(sl.pos || '50% 50%')}" alt="${esc(sl.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join('');
-$('dots').innerHTML = SLIDES.map(sl => `<button role="tab" aria-label="${esc(sl.title)}"><i></i></button>`).join('');
+/* ---------- PIECE 1D: Full-bleed campaign photographs ---------- */
+const hero = $('hero'), frame = $('frame'), loupe = $('loupe');
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const reduce = motionPreference.matches;
+const duration = 9000;
+$('slides').insertAdjacentHTML('beforeend', SLIDES.slice(1).map((slide,i) =>
+  `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i+2} of ${SLIDES.length}" aria-hidden="true"><img src="${esc(slide.img)}" style="object-position:${esc(slide.pos || '50% 50%')}" alt="${esc(slide.alt)}" loading="lazy"></div>`
+).join(''));
+$('dots').innerHTML = SLIDES.map(slide =>
+  `<button type="button" aria-label="${esc(slide.title)}"><i aria-hidden="true"></i></button>`
+).join('');
 const slides = [...$('slides').children], dots = [...$('dots').children];
-let cur = -1, paused = false;
+const pause = $('heroPause');
+let cur = -1, paused = true, hovering = false, timer;
+let heroVisible = true;
+
+function scheduleSlide(){
+  clearTimeout(timer);
+  if (paused || hovering || !heroVisible || document.hidden) return;
+  timer = setTimeout(() => go(cur + 1), duration);
+}
 
 function go(i){
   i = (i + SLIDES.length) % SLIDES.length;
   if (i === cur) return;
-  slides.forEach((el,k) => { el.classList.toggle('prev', k === cur); el.classList.remove('on'); });
-  void slides[i].offsetWidth;
-  slides[i].classList.add('on');
-  dots.forEach((el,k) => { el.classList.toggle('on', k === i); el.classList.toggle('done', k < i); el.setAttribute('aria-selected', String(k === i)); });
-  const sl = SLIDES[i];
-  $('heroCopy').innerHTML = `<p class="kicker">${esc(sl.kicker)}</p><h2 class="reveal">${sl.title.split(' ').map((w,k)=>`<span class="w"><span style="--i:${k}">${esc(w)}</span></span>`).join(' ')}</h2><a class="btn light" href="#shop" data-view="shop" data-setcat="${esc(sl.cat || 'All')}">${esc(sl.cta)}</a>`;
+  slides.forEach((element,k) => {
+    element.classList.toggle('prev', k === cur);
+    element.classList.toggle('on', k === i);
+    element.setAttribute('aria-hidden', String(k !== i));
+  });
+  dots.forEach((dot,k) => dot.setAttribute('aria-pressed', String(k === i)));
+  const slide = SLIDES[i];
+  const action = slide.product
+    ? `<a class="campaign-link" href="#shop" data-campaign-product="${esc(slide.product)}">${esc(slide.cta)}</a>`
+    : slide.target
+      ? `<a class="campaign-link" href="#${esc(slide.target)}">${esc(slide.cta)}</a>`
+      : `<a class="campaign-link" href="#shop" data-view="shop" data-setcat="All">${esc(slide.cta)}</a>`;
+  $('heroCopy').innerHTML = `<h1>${esc(slide.title)}</h1>${action}`;
   cur = i;
+  loupe.classList.remove('on');
+  scheduleSlide();
 }
-dots.forEach((d,k) => {
-  d.addEventListener('click', () => go(k));
-  d.querySelector('i').addEventListener('animationend', () => { if (k === cur) go(cur + 1); });
-});
-function setPaused(p){
-  paused = p; hero.classList.toggle('paused', p);
-  $('heroPause').setAttribute('aria-label', p ? 'Play slideshow' : 'Pause slideshow');
-  $('heroPause').innerHTML = p ? '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>';
+
+dots.forEach((dot,i) => dot.addEventListener('click', () => go(i)));
+function setPaused(next){
+  paused = next;
+  pause.setAttribute('aria-label', next ? 'Play campaign slideshow' : 'Pause campaign slideshow');
+  pause.innerHTML = next
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
+  scheduleSlide();
 }
-$('heroPause').addEventListener('click', () => setPaused(!paused));
-if (reduce) setPaused(true);
+pause.addEventListener('click', () => setPaused(!paused));
+$('atelierOpen').addEventListener('click', () => setPaused(true));
+motionPreference.addEventListener('change', event => { if (event.matches) setPaused(true); });
+document.addEventListener('visibilitychange', scheduleSlide);
+new IntersectionObserver(([entry]) => {
+  heroVisible = entry.isIntersecting;
+  scheduleSlide();
+}).observe(hero);
 go(0);
-hero.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
-let sx = null;
-hero.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sx = e.clientX; });
-hero.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) go(cur + (e.clientX < sx ? 1 : -1)); sx = null; });
-hero.addEventListener('pointercancel', () => { sx = null; });
+
+$('dots').addEventListener('keydown', event => {
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+  event.preventDefault();
+  go(cur + (event.key === 'ArrowRight' ? 1 : -1));
+  dots[cur].focus();
+});
+
+let swipeStart = null;
+frame.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse') swipeStart = [event.clientX,event.clientY];
+});
+frame.addEventListener('pointerup', event => {
+  if (!swipeStart) return;
+  const dx = event.clientX - swipeStart[0], dy = event.clientY - swipeStart[1];
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+  swipeStart = null;
+});
+frame.addEventListener('pointercancel', () => { swipeStart = null; });
+
+frame.addEventListener('pointerenter', event => {
+  if (event.pointerType !== 'mouse') return;
+  hovering = true;
+  scheduleSlide();
+});
+frame.addEventListener('pointerleave', () => {
+  hovering = false;
+  loupe.classList.remove('on');
+  scheduleSlide();
+});
+frame.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse') return;
+  const img = slides[cur].querySelector('img');
+  if (!img.naturalWidth) return;
+  const bounds = frame.getBoundingClientRect();
+  const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
+  const cover = Math.max(bounds.width / img.naturalWidth, bounds.height / img.naturalHeight);
+  const [px, py] = getComputedStyle(img).objectPosition.split(' ').map(value => parseFloat(value) / 100);
+  const width = img.naturalWidth * cover, height = img.naturalHeight * cover;
+  const u = (x - (bounds.width - width) * px) / width;
+  const v = (y - (bounds.height - height) * py) / height;
+  const zoom = 2.35, radius = 70;
+  loupe.style.left = x + 'px';
+  loupe.style.top = y + 'px';
+  loupe.style.backgroundImage = `url('${img.currentSrc || img.src}')`;
+  loupe.style.backgroundSize = `${width * zoom}px ${height * zoom}px`;
+  loupe.style.backgroundPosition = `${radius - u * width * zoom}px ${radius - v * height * zoom}px`;
+  loupe.classList.add('on');
+});
 
 /* category tiles wipe in as they scroll into view */
 const drawIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); drawIO.unobserve(e.target); } }), {threshold:.25});
@@ -306,8 +379,9 @@ function openPdp(id, list, fromImg){
 }
 function closePdp(instant){
   if (pdpIdx < 0) return;
+  const returnFocus = lastFocus?.matches('[data-campaign-product]') ? lastFocus : null;
   const p = curP(), card = document.querySelector(`.view:not([hidden]) [data-id="${p.id}"] .ph img`);
-  const done = () => { pdp.hidden = true; pdpIdx = -1; stage.innerHTML = ''; if (layers.every(l => $(l).hidden)) document.body.classList.remove('locked'); };
+  const done = () => { pdp.hidden = true; pdpIdx = -1; stage.innerHTML = ''; if (layers.every(l => $(l).hidden)) document.body.classList.remove('locked'); returnFocus?.focus({preventScroll:true}); };
   if (instant || reduce) return done();
   const cr = card && card.getBoundingClientRect();
   const visible = cr && cr.bottom > 0 && cr.top < innerHeight;
@@ -369,6 +443,12 @@ updateCounts(false);
 
 document.addEventListener('click', e => {
   const t = e.target;
+  const campaignProduct = t.closest('[data-campaign-product]');
+  if (campaignProduct) {
+    e.preventDefault();
+    setPaused(true);
+    return openPdp(campaignProduct.dataset.campaignProduct, CATALOG.map(product => product.id), null);
+  }
   const f = t.closest('[data-filter]'); if (f) return setCat(f.dataset.filter);
   const tile = t.closest('[data-cat]');
   if (tile) { e.preventDefault(); curCat = tile.dataset.cat; renderFilters(); renderGrid(false); nav('shop'); return; }
