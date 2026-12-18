@@ -2,18 +2,36 @@
 
 A luxury-house storefront for Lustregothique. It is built in plain HTML, CSS and JavaScript, with no build step. To see it, open `index.html` in a browser.
 
-The structure follows hermes.com: a calm header (Menu and Search on the left, the logo centred, account, wishlist and bag on the right), a two-level side menu, and a homepage in Hermès order. It has three pages that switch with a transition: home (`#home`), shop (`#shop`) and manifesto (`#manifesto`). Product pages open over them.
+The homepage is a rotating 3D showroom taken from the "Lustregothique Showroom Design" mockup: a ruined concrete house drawn live with three.js. Its four rooms are the four parts of the shop. Drag to turn it, hover a room to light it, and click a room, its label or "enter" to walk in. The house zooms into that room and opens the shop on it.
+
+| Room | Hash | What it holds |
+| --- | --- | --- |
+| atelier | `#atelier` | Made by Lo: painted and altered pieces, one of one |
+| available pieces | `#available` | Everything in the house |
+| archive | `#archive` | Resale ready-to-wear (Chrome Hearts, Balenciaga) |
+| vault | `#vault` | Jewelry and accessories |
+
+The other pages are home (`#home`) and manifesto (`#manifesto`). Pages switch with a transition, and product pages open over them.
 
 ### Homepage, top to bottom
 
-1. A full-width photo slideshow with words centred over it
-2. "Discover the world of Lustregothique": a category carousel
-3. "Products for the theme": a product carousel
-4. A full-width promo banner
-5. An editorial collage ("Styled by Lo")
-6. A split story block that leads to the manifesto
-7. A service strip
-8. The newsletter and footer, shared by every page
+1. The showroom: a wordmark header with Shop, Archive and Manifesto, the house with labelled rooms and leader lines, a chrome blob and mirror puddle, dashed orbits, halftone patches, the handwritten "life is a game and living is the prize." and an "enter" button with arrows to turn between rooms
+2. The room index: the same four rooms as plain links (this is also what shows if a browser has no WebGL)
+3. "Discover the world of Lustregothique": a category carousel
+4. "New in the house": the ten newest pieces
+5. A full-width promo banner, the editorial collage, the house story block and the service strip
+6. The newsletter and footer, shared by every page
+
+### The shop, modelled on Hermès, Givenchy, Saint Laurent and SSENSE
+
+- Breadcrumb, room title and one-line blurb, then room tabs with counts
+- A toolbar that sticks under the header: "Filter & sort" with the number of active filters, the product count, and a view toggle (2 or 4 per row; 1 or 2 on phones)
+- The filter and sort drawer: sort (Recommended, New in, Price low to high, Price high to low) and filters for Category, Designer, Gender, Color (swatches), Size and Price. Every value shows how many pieces you would see if you picked it; values with none are greyed out. "Clear all" and "View N results" sit at the bottom
+- Applied filters appear as removable chips above the grid
+- Cards: designer in small capitals, then "Name, Color", the price and a line for the condition. Badges (New in, One of one, Rare), a second photo on hover, photo dots and Quick add with a size picker. Cut-out photos sit on a light ground
+- An editorial tile mixed into the grid, as Hermès does
+- "12 products viewed out of 34" with a progress bar and "See more products"
+- Product pages show designer, line (Made by Lo or Resale), reference code, colour, price, sizes, condition, details, care and delivery
 
 Links that have no page yet are marked `data-soon` and show a short note when clicked.
 
@@ -21,37 +39,28 @@ Links that have no page yet are marked `data-soon` and show a short note when cl
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | Page markup: utility bar, header, hero, category tiles, listing, product page, drawers |
-| `styles.css` | All styling. Colours and fonts are the variables in `:root` at the top |
-| `app.js` | Data (menu, slides, tiles, catalog), rendering, and every interaction |
-| `img/` | Hero slides (`hero*.jpg`, with blurred `*-bg.jpg` backdrops) and category tiles (`t-*.jpg`) |
-| `img/p/` | Product gallery photos |
-
-## Template pieces
-
-1. **Opening screen (built).** Utility bar with ship-to picker and appointment link, header, mega-menu and mobile drawer, search, and a photo slideshow hero with wipe transitions, slow zoom, cursor parallax, a detail loupe and sea mist. Below it, a category carousel.
-2. **Product listing (built).** Animated category filters, hover image swap, and a wishlist. A product page grows out of the tapped photo and slides between products, with a gallery, size picker, and add to bag that flies the photo to the bag icon. Bag and wishlist drawers. The bag and wishlist are saved in localStorage.
-3. **Editorial collage (built).** Overlapping editorial photos that drift at different speeds as you scroll, wipe in when they appear and lift on hover, with handwritten captions.
-4. **Manifesto (built).** The brand manifesto, word for word, on a paper sheet. Each line inks in as it passes the middle of the screen, the handwritten margin notes write themselves in, and "I became art through damage." types out.
-5. Private appointment booking
-6. Service promises strip
-7. Newsletter
-8. Footer
+| `index.html` | Page markup: header, showroom, home sections, shop, manifesto, drawers, product page |
+| `styles.css` | All styling. Colours and fonts are the variables in `:root`; the showroom and shop styles are the last block |
+| `data.js` | The rooms, the catalog, the menu, the tiles, trending searches and countries |
+| `showroom.js` | The 3D house (three.js) |
+| `app.js` | Rendering and every interaction |
+| `vendor/three.min.js` | three.js r158 (MIT, see `vendor/THREE-LICENSE`) |
+| `img/re/` | Archive and vault cut-outs from the current shop, two per piece |
+| `img/p/`, `img/e/`, `img/t-*.jpg` | Made by Lo photos, editorial photos and category tiles |
 
 ## Brand look
 
-The look matches the live site at lustregothique.vercel.app: a white paper ground with a faint grain, the script logo (`img/brand/logo.png`) and EB Garamond for all text. Labels are in small tracked capitals, and numbers and prices use monospace, as in "01 / 08". Handwritten notes use Mrs Saint Delafield, and the typewriter line uses Special Elite. Black is the only strong colour, with one oxblood accent (`--blood-hi`) for hover fills.
+White paper, black ink, one oxblood accent (`--blood-hi`). Syncopate for the wide wordmark, IBM Plex Mono for labels, prices and navigation, EB Garamond for names and body text, La Belle Aurore for the handwritten note. The script logo (`img/brand/logo.png`) is kept for the manifesto.
 
 ## Editing content
 
-- **Products:** `CATALOG` in `app.js`. Each product has an id, name, category, price, images, a short note, sizes and a description.
-- **Hero slides:** `SLIDES` in `app.js`. Each slide has an image, a backdrop, a kicker, a title, a subline, a button label and alt text. Use the optional `pos` to set where the photo is centred.
-- **Menu:** `MENU` in `app.js`.
-- **Editorial collage:** `COLLAGE` and `CAPS` in `app.js`. Each photo sets its position (`x`, `y`), width (`w`), drift speed (`s`) and hover tilt (`r`).
-- **Manifesto:** `MANIFESTO` in `app.js`, one array of lines per stanza.
-- **Category tiles:** `TILES` in `app.js`. The name must match a product `cat` for the tile to filter the listing.
+Everything is in `data.js`:
 
-Product names, prices, descriptions, delivery terms and headlines are placeholders. The photos are the brand's own.
+- **Products:** `CATALOG`. Each piece has a room, brand, name, color and colors (for the swatch filter), category, gender, price, sizes, images, `cut` (true for cut-out photos), an optional badge and `added` (the date, used by "New in").
+- **Rooms:** `LG_ROOMS`: label on the house, title and blurb for the shop.
+- **Menu and tiles:** `MENU` and `TILES`. Menu links that match a category or designer open the shop with that filter on.
+
+Prices, sizes and descriptions are placeholders until the real ones are added. The photos are the brand's own.
 
 ## Working together
 
